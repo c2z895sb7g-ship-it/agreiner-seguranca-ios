@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AGreiner">
+<title>AGreiner Teste</title>
+<style>
+body{margin:0;background:#091322;color:#e9f2ff;font:16px/1.5 -apple-system,sans-serif;padding:24px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#2879ed;color:#fff;font-weight:700;margin-top:12px}
+pre{background:#16263d;padding:12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<h1>AGreiner Teste iOS</h1>
+<pre id="out">Carregando...</pre>
+<button id="btn" type="button">Testar IP e WebRTC</button>
+<script>
+const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const out = document.getElementById('out');
+out.textContent = `Modo: ${standalone ? 'App instalado' : 'Safari'}\nHTTPS: ${location.protocol === 'https:'}\nWebRTC: ${typeof RTCPeerConnection === 'function' ? 'ok' : 'bloqueado'}`;
+document.getElementById('btn').onclick = async () => {
+  out.textContent += '\nTestando...';
+  let ip = 'falhou/bloqueado';
+  try { ip = (await (await fetch('https://api.ipify.org?format=json', {cache:'no-store'})).json()).ip; } catch {}
+  out.textContent += `\nIP: ${ip}`;
+};
+</script>
+</body>
+</html>

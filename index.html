@@ -8,38 +8,55 @@
 <title>Nicola - Tela Inicial</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(145deg,#091322,#183153);color:#e9f2ff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));display:grid;place-items:center}
-.screen{width:min(100%,560px);text-align:center}
-.brand{margin:0 0 28px;color:#91b7ff;font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-.clock-card{padding:28px 20px;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(255,255,255,.06);box-shadow:0 18px 50px rgba(0,0,0,.22);backdrop-filter:blur(12px)}
-.clock{font-size:clamp(58px,18vw,96px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
-.date{margin-top:12px;color:#b9c8dc;font-size:18px}
-.actions{margin-top:24px}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#2879ed;color:#fff;font-weight:700}
-pre{margin:12px 0 0;padding:12px;border-radius:12px;background:#16263d;text-align:left;white-space:pre-wrap;word-break:break-word}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#1d4b7a 0,#10243c 42%,#091322 100%);color:#f4f8ff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));display:grid;place-items:center}
+.screen{width:min(100%,560px)}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;margin:0;color:#fff;font-size:18px;font-weight:800}
+.brand-mark{display:grid;width:38px;height:38px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:linear-gradient(135deg,#55a2ff,#2464d8);place-items:center;box-shadow:0 8px 22px rgba(36,100,216,.35)}
+.status{display:flex;align-items:center;gap:7px;color:#c9d7e9;font-size:13px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#55d6a2;box-shadow:0 0 12px #55d6a2}
+.welcome{margin:0 0 4px;color:#dce9fa;font-size:16px}
+.clock-card{padding:30px 20px;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.04));box-shadow:0 22px 60px rgba(0,0,0,.28);text-align:center;backdrop-filter:blur(16px)}
+.clock{font-size:clamp(62px,19vw,104px);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.07em;text-shadow:0 12px 30px rgba(0,0,0,.18)}
+.date{margin-top:14px;color:#c5d4e7;font-size:17px;text-transform:capitalize}
+.actions{display:grid;gap:10px;margin-top:16px}
+.action-row{display:grid;grid-template-columns:1fr auto;gap:10px}
+button{min-height:52px;padding:13px 18px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:#2879ed;color:#fff;font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 10px 24px rgba(40,121,237,.24)}
+button.secondary{width:52px;padding:0;background:rgba(255,255,255,.08);box-shadow:none;font-size:20px}
+pre{margin:0;padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(7,18,33,.55);color:#cbd8e8;text-align:left;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
 <main class="screen">
-  <p class="brand">Nicola</p>
+  <header class="header">
+    <p class="brand"><span class="brand-mark" aria-hidden="true">N</span> Nicola</p>
+    <div class="status"><span class="status-dot"></span> Online</div>
+  </header>
+  <p class="welcome" id="welcome">Olá</p>
   <section class="clock-card" aria-label="Hora atual">
     <div class="clock" id="clock">00:00</div>
     <div class="date" id="date">Carregando...</div>
   </section>
   <div class="actions">
-    <button id="btn" type="button">Testar IP e WebRTC</button>
-    <pre id="out">Carregando...</pre>
+    <div class="action-row">
+      <button id="btn" type="button">Testar conexão segura</button>
+      <button id="refresh" class="secondary" type="button" aria-label="Atualizar hora">↻</button>
+    </div>
+    <pre id="out">Verificando o modo do aplicativo...</pre>
   </div>
 </main>
 <script>
 const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const out = document.getElementById('out');
-out.textContent = `Modo: ${standalone ? 'App instalado' : 'Safari'}\nHTTPS: ${location.protocol === 'https:'}\nWebRTC: ${typeof RTCPeerConnection === 'function' ? 'ok' : 'bloqueado'}`;
+out.textContent = `Modo: ${standalone ? 'Aplicativo instalado' : 'Navegador'}\nConexão segura: ${location.protocol === 'https:' ? 'ativa' : 'não ativa'}\nWebRTC: ${typeof RTCPeerConnection === 'function' ? 'disponível' : 'bloqueado'}`;
 
 const clock = document.getElementById('clock');
 const date = document.getElementById('date');
+const welcome = document.getElementById('welcome');
 function updateTime() {
   const now = new Date();
+  const hour = now.getHours();
+  welcome.textContent = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   clock.textContent = new Intl.DateTimeFormat('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -57,11 +74,13 @@ updateTime();
 setInterval(updateTime, 1000);
 
 document.getElementById('btn').onclick = async () => {
-  out.textContent += '\nTestando...';
+  out.textContent += '\nTestando conexão...';
   let ip = 'falhou/bloqueado';
   try { ip = (await (await fetch('https://api.ipify.org?format=json', {cache:'no-store'})).json()).ip; } catch {}
   out.textContent += `\nIP: ${ip}`;
 };
+
+document.getElementById('refresh').onclick = updateTime;
 </script>
 </body>
 </html>
